@@ -2,7 +2,9 @@ import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import { VitePWA } from 'vite-plugin-pwa';
 import { quasar, transformAssetUrls } from '@quasar/vite-plugin';
+import manifest from './manifest.js';
 
 export default defineConfig({
   server: {
@@ -15,6 +17,8 @@ export default defineConfig({
     vue({
       template: { transformAssetUrls },
     }),
+
+    VitePWA({ manifest }),
 
     quasar({
       sassVariables: '/src/quasar-variables.sass',
