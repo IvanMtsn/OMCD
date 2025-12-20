@@ -8,6 +8,7 @@
           This is the Official Marsian Criminal Database (OMCD), maintained by...Ivan Matosin?
         </p>
         <p class="about-desc">Implemented by Ivan Matosin</p>
+        <p>All images of people are AI generated.</p>
       </div>
     </div>
 

@@ -33,11 +33,21 @@ const toggleLeftDrawer = () => {
     </q-header>
 
     <q-drawer v-model="leftDrawerOpen" side="left" bordered>
-      <!-- drawer content -->
-    </q-drawer>
+      <q-scroll-area class="fit">
+        <q-list>
+          <q-item clickable v-ripple to="/" @click="leftDrawerOpen = false">
+            <q-item-section>
+              <q-item-label class="site-title">Criminals</q-item-label>
+            </q-item-section>
+          </q-item>
 
-    <q-drawer v-model="rightDrawerOpen" side="right" bordered>
-      <!-- drawer content -->
+          <q-item clickable v-ripple to="/about" @click="leftDrawerOpen = false">
+            <q-item-section>
+              <q-item-label class="site-title">About OMCD</q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-scroll-area>
     </q-drawer>
 
     <q-page-container>
@@ -55,7 +65,6 @@ const toggleLeftDrawer = () => {
 }
 body {
   font-family: 'Montserrat', 'MontserratLocal', system-ui, Arial, sans-serif;
-  background: var(--omcd-bg);
 }
 
 .q-header.bg-primary {
@@ -63,7 +72,6 @@ body {
   color: white;
   padding: 6px 12px;
 }
-
 .title-wrap {
   display: flex;
   align-items: center;
@@ -72,13 +80,34 @@ body {
 .site-title {
   font-family: 'Orbitron', sans-serif;
   font-weight: 600;
-  font-size: 1.05rem;
-  line-height: 1;
+  font-size: clamp(0.95rem, 2.6vw, 1.05rem);
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .site-sub {
-  font-size: 0.72rem;
-  opacity: 0.85;
-  margin-top: 2px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(0.68rem, 2vw, 0.82rem);
+  opacity: 0.9;
+  margin-top: 5px;
+}
+.title-text {
+  /* allow the text block to shrink inside the flex toolbar */
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .title-wrap q-avatar,
+  .title-wrap .q-avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .site-title {
+    font-size: clamp(0.92rem, 6.5vw, 1rem);
+  }
+  .site-sub {
+    font-size: clamp(0.62rem, 4.5vw, 0.78rem);
+  }
 }
 .list-header {
   display: flex;
