@@ -7,6 +7,32 @@ const rightDrawerOpen = ref(false);
 const toggleLeftDrawer = () => {
   leftDrawerOpen.value = !leftDrawerOpen.value;
 };
+
+const update = ref(false); // Variable um zu erkennen, dass ein Update statt gefunden.
+
+const doRegistration = async () => {
+  try {
+    const sw = await navigator.serviceWorker;
+    if (!sw) {
+      console.log('Service Worker not supported');
+      return;
+    }
+    const registration = await sw.getRegistration();
+    if (!registration) {
+      console.log('registration failed!');
+    } else {
+      console.log('registration ok!');
+    }
+    registration.addEventListener('updatefound', () => (update.value = true));
+    if (registration.waiting) {
+      update.value = true;
+    }
+  } catch (e) {
+    console.log('SW registration failed: ', e);
+  }
+};
+
+doRegistration();
 </script>
 
 <template>

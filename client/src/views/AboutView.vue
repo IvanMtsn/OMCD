@@ -1,3 +1,6 @@
+<script setup>
+console.log('Ivan Matosin');
+</script>
 <template>
   <div class="container bg-info justify-center">
     <div class="row justify-center q-mt-md"><h3 class="about-title">ABOUT OMCD</h3></div>

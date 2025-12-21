@@ -18,7 +18,12 @@ export default defineConfig({
       template: { transformAssetUrls },
     }),
 
-    VitePWA({ manifest }),
+    VitePWA({
+      manifest,
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,mp3,wav,ttf,otf}'],
+      },
+    }),
 
     quasar({
       sassVariables: '/src/quasar-variables.sass',
