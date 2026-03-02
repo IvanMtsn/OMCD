@@ -1,1 +1,20 @@
 GET http://localhost:3000/test
+
+###
+GET http://localhost:3000/criminals
+
+###
+POST http://localhost:3000/criminals/add
+Content-Type: application/json
+
+{
+  "img": "",
+  "name": "Brandon Lee",
+  "birthyear": 1965,
+  "description": "Brandon Lee wasnt actually a criminal but here we go",
+  "voiceclip": "",
+  "crimecategory": "Homicide"
+}
+
+###
+DELETE http://localhost:3000/criminals/8

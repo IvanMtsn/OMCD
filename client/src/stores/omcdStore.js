@@ -7,7 +7,7 @@ export const useOmcdStore = defineStore('omcdStore', () => {
 
   async function fetchCriminals() {
     try {
-      const response = await axios.get('IchBrauchHierNochNenLink');
+      const response = await axios.get('http://localhost:3000/criminals');
       criminals.value = response.data;
     } catch (error) {
       console.error('Error fetching criminals:', error);
@@ -22,14 +22,30 @@ export const useOmcdStore = defineStore('omcdStore', () => {
       return null;
     }
   }
+  async function addCriminal(img, name, birthyear, crimecategory, description, voiceclip) {
+    try {
+      const response = await axios.post('http://localhost:3000/criminals/add', {
+        img,
+        name,
+        birthyear,
+        crimecategory,
+        description,
+        voiceclip,
+      });
+      criminals.value.push(response.data);
+      fetchCriminals();
+    } catch (error) {
+      console.error('Error adding criminal:', error);
+    }
+  }
   async function removeCriminal(id) {
     try {
-      await axios.delete(`IchBrauchHierNochNenLink/${id}`);
-      criminals.value = criminals.value.filter((criminal) => criminal.id !== id);
+      await axios.delete(`http://localhost:3000/criminals/${id}`);
+      criminals.value = criminals.value.filter((criminal) => criminal.pid !== id);
     } catch (error) {
       console.error(`Error removing criminal with id ${id}:`, error);
     }
   }
 
-  return { criminals, fetchCriminals, fetchCriminal, removeCriminal };
+  return { criminals, fetchCriminals, fetchCriminal, removeCriminal, addCriminal };
 });

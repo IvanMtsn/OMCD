@@ -2,15 +2,17 @@
 import { useOmcdStore } from '../stores/omcdStore';
 import { ref, reactive, onBeforeUnmount, nextTick } from 'vue';
 
-// Für die lustige Formattierung ist prettier verantwortlich nehm ich an
+const omcdStore = useOmcdStore();
+omcdStore.fetchCriminals(); // *** CHANGED *** fetchCriminals now populates omcdStore.criminals directly
+
 const columns = [
   { name: 'img', label: 'Photo', field: 'img', align: 'center', sortable: false },
   { name: 'name', label: 'Name', field: 'name', align: 'left', sortable: true },
-  { name: 'birthdate', label: 'Birthdate', field: 'birthdate', align: 'left', sortable: true },
+  { name: 'birthyear', label: 'Birthyear', field: 'birthyear', align: 'left', sortable: true }, // *** CHANGED *** birthdate -> birthyear
   {
-    name: 'crimeCategory',
+    name: 'crimecategory',
     label: 'Category of Crime',
-    field: 'crimeCategory',
+    field: 'crimecategory', // *** CHANGED *** crimeCategory -> crimecategory (matches DB column)
     align: 'left',
     sortable: true,
   },
@@ -21,48 +23,13 @@ const columns = [
     align: 'left',
     sortable: false,
   },
-  { name: 'voiceClip', label: 'Voice', field: 'voiceClip', align: 'center', sortable: false },
+  { name: 'voiceclip', label: 'Voice', field: 'voiceclip', align: 'center', sortable: false }, // *** CHANGED *** voiceClip -> voiceclip (matches DB column)
 ];
 
-// Prototypdaten; bleiben bis ich endlich ein backend habe
-const prototypeData = [
-  {
-    img: '/images/criminals/bubu.png',
-    name: 'Max Bubu',
-    birthdate: '15-03-1992',
-    crimeCategory: 'Bank Robbery',
-    description: 'Notorious for robbing 33 banks in the Vae region.',
-    voiceClip: '/audio/bubu.mp3',
-  },
-  {
-    img: '/images/criminals/orion.png',
-    name: 'Rage Orion',
-    birthdate: '08-08-1971',
-    crimeCategory: 'Minor Crime',
-    description: 'Known for regular jaywalking across martian streets.',
-    voiceClip: '/audio/orion.mp3',
-  },
-  {
-    img: '/images/criminals/beri.png',
-    name: 'Eri Beri',
-    birthdate: '01-02-2003',
-    crimeCategory: 'Grand Theft Auto',
-    description: 'Notorious for stealing lots of cars all across mars.',
-    voiceClip: '/audio/beri.mp3',
-  },
-  {
-    img: '/images/criminals/maxim.png',
-    name: 'Sebastian Maxim',
-    birthdate: '12-02-2000',
-    crimeCategory: 'Drug Related Crime',
-    description: 'Known for redistributing several drugs',
-    voiceClip: '/audio/maxim.mp3',
-  },
-];
+// *** CHANGED *** removed prototypeData entirely
 
-const omcdStore = useOmcdStore();
-
-const items = ref(prototypeData.slice());
+// *** CHANGED *** items now points to store instead of prototypeData
+const items = omcdStore.criminals;
 
 const selected = ref(null);
 
@@ -83,18 +50,18 @@ const capturing = reactive({ videoStream: null, mediaRecorder: null, audioChunks
 const newItem = reactive({
   img: null,
   name: '',
-  birthdate: '',
-  crimeCategory: '',
+  birthyear: '',
+  crimecategory: '',
   description: '',
-  voiceClip: null,
+  voiceclip: null,
 });
 
 function openCreateDialog() {
   newItem.img = null;
-  newItem.voiceClip = null;
+  newItem.voiceclip = null;
   newItem.name = '';
-  newItem.birthdate = '';
-  newItem.crimeCategory = '';
+  newItem.birthyear = '';
+  newItem.crimecategory = '';
   newItem.description = '';
   createDialog.value = true;
   nextTick(() => startCamera(createVideo.value));
@@ -170,8 +137,11 @@ function stopRecording() {
   if (mr.state !== 'inactive') mr.stop();
   mr.onstop = () => {
     const blob = new Blob(capturing.audioChunks, { type: 'audio/webm' });
-    if (newItem.voiceClip) URL.revokeObjectURL(newItem.voiceClip);
-    newItem.voiceClip = URL.createObjectURL(blob);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      newItem.voiceclip = reader.result; // base64 string, survives beyond session
+    };
+    reader.readAsDataURL(blob);
     try {
       mr.stream && mr.stream.getTracks().forEach((t) => t.stop());
     } catch (e) {}
@@ -180,16 +150,15 @@ function stopRecording() {
   };
 }
 
-function saveNewItem() {
-  const itemToPush = {
-    img: newItem.img || '/images/criminals/bubu.png',
-    name: newItem.name || 'Unnamed',
-    birthdate: newItem.birthdate || '',
-    crimeCategory: newItem.crimeCategory || 'Unknown',
-    description: newItem.description || '',
-    voiceClip: newItem.voiceClip || null,
-  };
-  items.value.push(itemToPush);
+async function saveNewItem() {
+  await omcdStore.addCriminal(
+    newItem.img || '',
+    newItem.name || 'Unnamed',
+    newItem.birthyear || null,
+    newItem.crimecategory || 'Unknown',
+    newItem.description || '',
+    newItem.voiceclip || null,
+  );
   closeCreateDialog();
 }
 
@@ -209,8 +178,8 @@ onBeforeUnmount(() => {
     <div class="cards-grid">
       <div
         class="card"
-        v-for="(item, idx) in items"
-        :key="idx"
+        v-for="(item, idx) in omcdStore.criminals"
+        :key="item.pid"
         @click="openDialog(item)"
         role="button"
         tabindex="0"
@@ -220,7 +189,10 @@ onBeforeUnmount(() => {
         </div>
         <div class="card-body bg-accent">
           <div class="card-title">{{ item.name }}</div>
-          <div class="card-desc">{{ item.crimeCategory }}</div>
+          <div class="card-desc">{{ item.crimecategory }}</div>
+          <button class="btn remove-btn" @click.stop="omcdStore.removeCriminal(item.pid)">
+            Remove
+          </button>
         </div>
       </div>
 
@@ -244,13 +216,13 @@ onBeforeUnmount(() => {
           </div>
           <div class="dialog-content">
             <div class="field"><strong>Name:</strong> {{ selected.name }}</div>
-            <div class="field"><strong>Birthdate:</strong> {{ selected.birthdate }} dd/mm/yyyy</div>
-            <div class="field"><strong>Category:</strong> {{ selected.crimeCategory }}</div>
+            <div class="field"><strong>Birthyear:</strong> {{ selected.birthyear }}</div>
+            <div class="field"><strong>Category:</strong> {{ selected.crimecategory }}</div>
             <div class="field"><strong>Description:</strong> {{ selected.description }}</div>
             <div class="field">
               <strong>Voice:</strong>
-              <div v-if="selected.voiceClip">
-                <audio :src="selected.voiceClip" controls preload="none"></audio>
+              <div v-if="selected.voiceclip">
+                <audio :src="selected.voiceclip" controls preload="none"></audio>
               </div>
               <div v-else>—</div>
             </div>
@@ -285,18 +257,18 @@ onBeforeUnmount(() => {
                 <button class="btn" @click.prevent="startRecording">Record</button>
                 <button class="btn" @click.prevent="stopRecording">Stop</button>
               </div>
-              <div v-if="newItem.voiceClip">
-                <audio :src="newItem.voiceClip" controls preload="none"></audio>
+              <div v-if="newItem.voiceclip">
+                <audio :src="newItem.voiceclip" controls preload="none"></audio>
               </div>
             </div>
 
             <div class="field"><strong>Name:</strong> <input v-model="newItem.name" /></div>
             <div class="field">
-              <strong>Birthdate:</strong>
-              <input v-model="newItem.birthdate" placeholder="dd-mm-yyyy" />
+              <strong>Birthyear:</strong>
+              <input v-model="newItem.birthyear" placeholder="YYYY" type="number" />
             </div>
             <div class="field">
-              <strong>Category:</strong> <input v-model="newItem.crimeCategory" />
+              <strong>Category:</strong> <input v-model="newItem.crimecategory" />
             </div>
             <div class="field">
               <strong>Description:</strong> <textarea v-model="newItem.description"></textarea>
@@ -338,7 +310,7 @@ body {
 .card:focus,
 .card:hover {
   transform: translateY(-4px);
-  border: 0.3rem solid #00c1ea; /* Ich weiß noch nicht wie man das "rumjittern" beim hovern löst*/
+  border: 0.3rem solid #00c1ea;
 }
 .card-media img {
   width: 100%;
