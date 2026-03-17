@@ -20,9 +20,9 @@ export const addCriminalDB = async (
   img,
   name,
   birthyear,
+  crimecategory,
   description,
   voiceclip,
-  crimecategory,
 ) => {
   const { rows } = await query(
     `WITH new_criminal AS (
@@ -33,7 +33,7 @@ export const addCriminalDB = async (
     INSERT INTO crime (pid, crimecategory)
     VALUES ((SELECT pid FROM new_criminal), $6)
     RETURNING (SELECT pid FROM new_criminal)`,
-    [img, name, birthyear, description, voiceclip, crimecategory],
+    [img, name, birthyear, crimecategory, description, voiceclip],
   );
   return rows[0];
 };

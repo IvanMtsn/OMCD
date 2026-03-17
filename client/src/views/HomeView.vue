@@ -3,16 +3,16 @@ import { useOmcdStore } from '../stores/omcdStore';
 import { ref, reactive, onBeforeUnmount, nextTick } from 'vue';
 
 const omcdStore = useOmcdStore();
-omcdStore.fetchCriminals(); // *** CHANGED *** fetchCriminals now populates omcdStore.criminals directly
+omcdStore.fetchCriminals();
 
 const columns = [
   { name: 'img', label: 'Photo', field: 'img', align: 'center', sortable: false },
   { name: 'name', label: 'Name', field: 'name', align: 'left', sortable: true },
-  { name: 'birthyear', label: 'Birthyear', field: 'birthyear', align: 'left', sortable: true }, // *** CHANGED *** birthdate -> birthyear
+  { name: 'birthyear', label: 'Birthyear', field: 'birthyear', align: 'left', sortable: true },
   {
     name: 'crimecategory',
     label: 'Category of Crime',
-    field: 'crimecategory', // *** CHANGED *** crimeCategory -> crimecategory (matches DB column)
+    field: 'crimecategory',
     align: 'left',
     sortable: true,
   },
@@ -23,12 +23,9 @@ const columns = [
     align: 'left',
     sortable: false,
   },
-  { name: 'voiceclip', label: 'Voice', field: 'voiceclip', align: 'center', sortable: false }, // *** CHANGED *** voiceClip -> voiceclip (matches DB column)
+  { name: 'voiceclip', label: 'Voice', field: 'voiceclip', align: 'center', sortable: false },
 ];
 
-// *** CHANGED *** removed prototypeData entirely
-
-// *** CHANGED *** items now points to store instead of prototypeData
 const items = omcdStore.criminals;
 
 const selected = ref(null);
@@ -119,6 +116,8 @@ function takePhoto(videoEl) {
   stopCamera();
 }
 
+// Beginnt eine Aufnahme mit MediaRecorder (falls unterstützt)
+// Falls noch kein Stream existiert, wird `startMic()` aufgerufen
 async function startRecording() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -131,6 +130,7 @@ async function startRecording() {
   }
 }
 
+// Stoppt eine laufende Aufnahme (MediaRecorder.stop())
 function stopRecording() {
   if (!capturing.mediaRecorder) return;
   const mr = capturing.mediaRecorder;
@@ -305,7 +305,9 @@ body {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.15s ease, transform 0.12s ease;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
 }
 .card:focus,
 .card:hover {
